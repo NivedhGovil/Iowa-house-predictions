@@ -5,8 +5,9 @@ from sklearn.model_selection import train_test_split
 
 iowa_file_path = 'train.csv'
 data = pd.read_csv(iowa_file_path)
-data.describe
+data.describe()
 y = data.SalePrice
+data["HouseAge"] = data["YrSold"] - data["YearBuilt"]
 
 features = [
     'MSSubClass', 'LotArea', 'OverallQual', 'OverallCond',
@@ -14,7 +15,7 @@ features = [
     'LowQualFinSF', 'GrLivArea', 'FullBath', 'HalfBath',
     'BedroomAbvGr', 'KitchenAbvGr', 'TotRmsAbvGrd', 'Fireplaces',
     'WoodDeckSF', 'OpenPorchSF', 'EnclosedPorch', '3SsnPorch',
-    'ScreenPorch', 'PoolArea', 'MiscVal', 'MoSold', 'YrSold'
+    'ScreenPorch', 'PoolArea', 'MiscVal', 'MoSold', 'YrSold', 'HouseAge'
 ]
 
 X = data[features]
