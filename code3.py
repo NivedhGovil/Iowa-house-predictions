@@ -2,14 +2,14 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
-from xgboost import XGBRegressor
+from xgboost import XGBRegressor # Imports the XGBoost regression model, a gradient-boosted decision tree algorithm used to predict continuous values.
 
 # 1. Load data
 train_data = pd.read_csv('train.csv')
 test_data = pd.read_csv('test.csv')
 
 # NEW: Remove the 2 massive outlier houses that skew predictions
-train_data = train_data[train_data['GrLivArea'] < 4000]
+train_data = train_data[train_data['GrLivArea'] < 4000] # Filters out houses with a above-ground living area (GrLivArea) of 4,000 square feet or more. 
 
 # 2. Log-transform target
 y = np.log1p(train_data.SalePrice)
