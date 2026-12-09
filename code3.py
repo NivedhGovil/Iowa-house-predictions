@@ -2,60 +2,39 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
-from xgboost import XGBRegressor # Imports the XGBoost regression model, a gradient-boosted decision tree algorithm used to predict continuous values.
+from xgboost import XGBRegressor 
 
-# 1. Load data
-train_data = pd.read_csv('train.csv')
-test_data = pd.read_csv('test.csv')
+# 1. Load data & remove huge house outliers
+train = pd.read_csv('train.csv')
+test = pd.read_csv('test.csv')
+train = train[train['GrLivArea'] < 4000] # Removes house data which is more that 4000 sq. ft. 
 
-# NEW: Remove the 2 massive outlier houses that skew predictions
-train_data = train_data[train_data['GrLivArea'] < 4000] # Filters out houses with a above-ground living area (GrLivArea) of 4,000 square feet or more. 
+y = np.log1p(train['SalePrice']) 
+X = train.drop(['Id', 'SalePrice'], axis=1) # removes Id and SalePrice columns, not rows and stores in an innput table. 
+X_test = test.drop(['Id'], axis=1) # Creates the test input table with the same columns as X. 
 
-# 2. Log-transform target
-y = np.log1p(train_data.SalePrice)
+# 2. Add 2 key features & convert text to categories
+for df in [X, X_test]:
+    df['TotalSF'] = df['TotalBsmtSF'].fillna(0) + df['1stFlrSF'] + df['2ndFlrSF']
+    df['Qual_x_SF'] = df['OverallQual'] * df['TotalSF']
+    for col in df.select_dtypes(include='object').columns:
+        df[col] = df[col].astype('category')
 
-# 3. Combine and add 3 simple high-value features
-X_all = pd.concat([
-    train_data.drop(['Id', 'SalePrice'], axis=1),
-    test_data.drop(['Id'], axis=1),
-])
-X_all['HouseAge'] = X_all['YrSold'] - X_all['YearBuilt']
-X_all['TotalSF'] = (
-    X_all['TotalBsmtSF'].fillna(0) + X_all['1stFlrSF'] + X_all['2ndFlrSF']
-)
-X_all['TotalBath'] = (
-    X_all['FullBath']
-    + (0.5 * X_all['HalfBath'])
-    + X_all['BsmtFullBath'].fillna(0)
-    + (0.5 * X_all['BsmtHalfBath'].fillna(0))
-)
-
-# Convert text columns to numbers
-X_all = pd.get_dummies(X_all)
-
-X = X_all.iloc[: len(train_data)]
-X_test = X_all.iloc[len(train_data) :]
-
-# 4. Validate locally
+# 3. Train with early stopping & predict
 train_X, val_X, train_y, val_y = train_test_split(X, y, random_state=1)
 
-# NEW: Optimize directly for MAE + prevent overfitting with subsample/colsample
-iowa_model = XGBRegressor(
-    n_estimators=1000,
-    learning_rate=0.02,
-    max_depth=4,
-    subsample=0.7,
-    colsample_bytree=0.7,
-    objective='reg:absoluteerror',
-    random_state=0,
+model = XGBRegressor(
+    n_estimators=3000, learning_rate=0.015, max_depth=3,
+    subsample=0.7, colsample_bytree=0.6,
+    objective='reg:absoluteerror', enable_categorical=True,
+    early_stopping_rounds=50, random_state=0
 )
-iowa_model.fit(train_X, train_y)
+model.fit(train_X, train_y, eval_set=[(val_X, val_y)], verbose=False)
 
-val_preds = np.expm1(iowa_model.predict(val_X))
-mae = mean_absolute_error(val_preds, np.expm1(val_y))
-print(f'Validation MAE: {mae:.2f}')
+val_preds = np.expm1(model.predict(val_X))
+print(f'Validation MAE: {mean_absolute_error(val_preds, np.expm1(val_y)):.2f}')
 
-# 5. Train on 100% of data and save submission
-iowa_model.fit(X, y)
-test_preds = np.expm1(iowa_model.predict(X_test))
-
+# 4. Fit on all data with best tree count
+model.set_params(n_estimators=model.best_iteration, early_stopping_rounds=None)
+model.fit(X, y)
+test_preds = np.expm1(model.predict(X_test))
