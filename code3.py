@@ -17,8 +17,8 @@ X_test = test.drop(['Id'], axis=1) # Creates the test input table with the same 
 for df in [X, X_test]:
     df['TotalSF'] = df['TotalBsmtSF'].fillna(0) + df['1stFlrSF'] + df['2ndFlrSF']
     df['Qual_x_SF'] = df['OverallQual'] * df['TotalSF']
-    for col in df.select_dtypes(include='object').columns:
-        df[col] = df[col].astype('category')
+    for col in df.select_dtypes(include='object').columns: # Finds all text columns (like Neighborhood = 'CollgCr' or HouseStyle = '2Story').
+        df[col] = df[col].astype('category') 
 
 # 3. Train with early stopping & predict
 train_X, val_X, train_y, val_y = train_test_split(X, y, random_state=1)
@@ -35,6 +35,6 @@ val_preds = np.expm1(model.predict(val_X))
 print(f'Validation MAE: {mean_absolute_error(val_preds, np.expm1(val_y)):.2f}')
 
 # 4. Fit on all data with best tree count
-model.set_params(n_estimators=model.best_iteration, early_stopping_rounds=None)
+model.set_params(n_estimators=model.best_iteration + 1, early_stopping_rounds=None) # best_iteration is 0-indexed, so best tree is the one of lowest mae + 1
 model.fit(X, y)
-test_preds = np.expm1(model.predict(X_test))
+test_preds = np.expm1(model.predict(X_test)) # reverses exponenetial plus 1 to give exponential minus 1
