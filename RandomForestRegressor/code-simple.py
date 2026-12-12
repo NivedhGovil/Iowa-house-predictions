@@ -5,36 +5,19 @@ from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 
 # Load the data, and separate the target
-iowa_file_path = 'test.csv'
+iowa_file_path = 'train.csv'
 home_data = pd.read_csv(iowa_file_path)
 y = home_data.SalePrice
 
 # Create X (After completing the exercise, you can return to modify this line!)
-features = ['LotArea', 'YearBuilt', '1stFlrSF', '2ndFlrSF', 'FullBath', 'BedroomAbvGr', 'TotRmsAbvGrd', 'MSSubClass',
-'LotArea',
-'OverallQual',
-'OverallCond',
-'YearBuilt',
-'YearRemodAdd',
-'1stFlrSF',
-'2ndFlrSF',
-'LowQualFinSF',
-'GrLivArea',
-'FullBath',
-'HalfBath',
-'BedroomAbvGr',
-'KitchenAbvGr',
-'TotRmsAbvGrd',
-'Fireplaces',
-'WoodDeckSF',
-'OpenPorchSF',
-'EnclosedPorch',
-'3SsnPorch',
-'ScreenPorch',
-'PoolArea',
-'MiscVal',
-'MoSold',
-'YrSold']
+features = [
+    'LotArea', 'YearBuilt', '1stFlrSF', '2ndFlrSF', 'FullBath',
+    'BedroomAbvGr', 'TotRmsAbvGrd', 'MSSubClass', 'OverallQual',
+    'OverallCond', 'YearRemodAdd', 'LowQualFinSF', 'GrLivArea',
+    'HalfBath', 'KitchenAbvGr', 'Fireplaces', 'WoodDeckSF',
+    'OpenPorchSF', 'EnclosedPorch', '3SsnPorch', 'ScreenPorch',
+    'PoolArea', 'MiscVal', 'MoSold', 'YrSold'
+]
 
 # Select columns corresponding to features, and preview the data
 X = home_data[features]
