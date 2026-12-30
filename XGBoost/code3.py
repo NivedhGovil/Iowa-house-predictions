@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error
@@ -5,8 +7,9 @@ from sklearn.model_selection import train_test_split
 from xgboost import XGBRegressor 
 
 # 1. Load data & remove huge house outliers
-train = pd.read_csv('train.csv')
-test = pd.read_csv('test.csv')
+data_dir = Path(__file__).resolve().parents[1] / 'data'
+train = pd.read_csv(data_dir / 'train.csv')
+test = pd.read_csv(data_dir / 'test.csv')
 train = train[train['GrLivArea'] < 4000] # Removes house data which is more that 4000 sq. ft. 
 
 y = np.log1p(train['SalePrice']) 
@@ -17,7 +20,7 @@ X_test = test.drop(['Id'], axis=1) # Creates the test input table with the same 
 for df in [X, X_test]:
     df['TotalSF'] = df['TotalBsmtSF'].fillna(0) + df['1stFlrSF'] + df['2ndFlrSF']
     df['Qual_x_SF'] = df['OverallQual'] * df['TotalSF']
-    for col in df.select_dtypes(include='object').columns: # Finds all text columns (like Neighborhood = 'CollgCr' or HouseStyle = '2Story').
+    for col in df.select_dtypes(include=['object', 'string']).columns: # Finds all text columns (like Neighborhood = 'CollgCr' or HouseStyle = '2Story').
         df[col] = df[col].astype('category') 
 
 # 3. Train with early stopping & predict

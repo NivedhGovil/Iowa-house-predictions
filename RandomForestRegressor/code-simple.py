@@ -1,11 +1,13 @@
 # Import helpful libraries
+from pathlib import Path
+
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 
 # Load the data, and separate the target
-iowa_file_path = 'train.csv'
+iowa_file_path = Path(__file__).resolve().parents[1] / 'data' / 'train.csv'
 home_data = pd.read_csv(iowa_file_path)
 y = home_data.SalePrice
 
